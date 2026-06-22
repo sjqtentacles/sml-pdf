@@ -1,0 +1,6 @@
+package github.com/sjqtentacles/sml-pdf
+
+require {
+  github.com/sjqtentacles/sml-deflate
+  github.com/sjqtentacles/sml-codec
+}

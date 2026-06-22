@@ -1,0 +1,4 @@
+(* Example basis: the pdf library plus the demo program. *)
+$(SML_LIB)/basis/basis.mlb
+../src/pdf.mlb
+demo.sml

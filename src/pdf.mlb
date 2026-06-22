@@ -1,0 +1,10 @@
+(* MLB for the sml-pdf library: the vendored sml-deflate (which itself vendors
+ * sml-codec for CRC-32, used by the zlib/gzip wrappers) plus the pdf sources.
+ *
+ * The dependency .mlb is brought in WITHOUT a `local` wrapper so consumers
+ * (tests, examples) can use Deflate / Zlib alongside Afm / Page / Pdf. *)
+$(SML_LIB)/basis/basis.mlb
+../lib/github.com/sjqtentacles/sml-deflate/sml-deflate.mlb
+afm.sml
+pdf.sig
+pdf.sml

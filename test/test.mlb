@@ -1,0 +1,11 @@
+(* Test executable basis: the pdf library (which pulls in the vendored
+ * sml-deflate + sml-codec) plus the harness, support, and runner. *)
+$(SML_LIB)/basis/basis.mlb
+../src/pdf.mlb
+harness.sml
+support.sml
+test_afm.sml
+test_structure.sml
+test_determinism.sml
+entry.sml
+main.sml
