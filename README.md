@@ -1,5 +1,7 @@
 # sml-pdf
 
+[![CI](https://github.com/sjqtentacles/sml-pdf/actions/workflows/ci.yml/badge.svg)](https://github.com/sjqtentacles/sml-pdf/actions/workflows/ci.yml)
+
 Pure Standard ML generator for **PDF documents** (PDF 1.7 / ISO 32000-1) — a
 catalog, a page tree, page objects, content streams, font dictionaries, a
 cross-reference table, and a trailer, so the output parses in conforming
@@ -25,6 +27,23 @@ val bytes =
                                  width = 1.0 },
                      Page.rect { x = 72.0, y = 600.0, w = 468.0, h = 90.0,
                                  width = 2.0 } ] } ] })
+```
+
+## Install
+
+Using [smlpkg](https://github.com/diku-dk/smlpkg):
+
+```sh
+smlpkg add github.com/sjqtentacles/sml-pdf
+smlpkg sync
+```
+
+Then add the library to your MLB file (it pulls in the vendored `sml-deflate`
+for FlateDecode automatically):
+
+```
+$(SML_LIB)/basis/basis.mlb
+lib/github.com/sjqtentacles/sml-pdf/src/pdf.mlb
 ```
 
 ## Features
