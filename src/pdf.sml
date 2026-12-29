@@ -64,7 +64,16 @@ struct
                                else if r < 0.0 then "-inf" else "inf"))
       val neg = r < 0.0
       val a = Real.abs r
-      fun nearest x = Real.toLargeInt IEEEReal.TO_NEAREST x   (* ties-to-even *)
+      (* Nearest integer, ties to even. Not Real.round or TO_NEAREST, whose
+         results differ between compilers for ties and from 2^52 up. *)
+      fun nearest x =
+        let
+          val n = Real.toLargeInt IEEEReal.TO_NEGINF x
+          val frac = x - Real.fromLargeInt n
+        in
+          if frac < 0.5 orelse (Real.== (frac, 0.5) andalso n mod 2 = 0)
+          then n else n + 1
+        end
       (* from 2^52 up a real has no fraction, and scaling could overflow *)
       val scaled = if a >= 4503599627370496.0 then nearest a * 100
                    else nearest (a * 100.0)

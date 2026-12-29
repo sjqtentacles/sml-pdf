@@ -80,6 +80,13 @@ struct
       val () = prints ("21474836.48", 21474836.48)
       val () = prints ("-21474836.48", ~21474836.48)
       val () = prints ("100000000000000000000", 1E20)
+      (* 100 x is exactly half way: to the even neighbour *)
+      val () = prints ("0.12", 0.125)
+      val () = prints ("0.38", 0.375)
+      val () = prints ("-2.62", ~2.625)
+      (* odd integers just above 2^52 *)
+      val () = prints ("4503599627370497", 4503599627370497.0)
+      val () = prints ("4503599627370499", 4503599627370499.0)
       fun invalid (name, x1) =
         Harness.check (name ^ " raises Pdf.Invalid")
           ((ignore (lineFrom x1); false) handle Pdf.Invalid _ => true | _ => false)

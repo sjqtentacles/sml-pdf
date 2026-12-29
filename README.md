@@ -117,7 +117,7 @@ make all-tests   # both compilers
 make example     # write a one-page bin/hello.pdf and print a deterministic summary
 ```
 
-Both compilers report `82 passed, 0 failed`. The suite covers the Core-14 AFM
+Both compilers report `87 passed, 0 failed`. The suite covers the Core-14 AFM
 width vectors (e.g. Helvetica `space`=278, `A`=667, `W`=944, `i`=222;
 Times-Roman `space`=250, `A`=722; Courier=600), the PDF file structure (header,
 object graph, `/MediaBox`, fonts, object count vs `/Size`, and parsing the
