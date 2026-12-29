@@ -94,6 +94,7 @@ sig
   type cmd                                      (* = Page.cmd *)
   type page
   type doc
+  exception Invalid of string                   (* NaN or infinite number *)
   val page    : { width:real, height:real, content:cmd list } -> page
   val doc     : { pages:page list, compress:bool } -> doc
   val toBytes : doc -> Word8Vector.vector
@@ -102,10 +103,10 @@ end
 
 `compress = true` emits every content stream as FlateDecode; `false` stores
 them verbatim. Text is shown with one of the Core-14 base fonts; `Afm.width`
-gives canonical Adobe metrics for Helvetica, Times, and Courier (the bold/
-oblique/italic variants reuse their family's roman metrics, and Symbol /
-ZapfDingbats fall back to Helvetica metrics — only the three canonical tables
-carry exact data; widths are in glyph-space units of 1/1000 em).
+gives the Adobe AFM metrics of each font for character codes 32..126 (for Symbol
+and ZapfDingbats, codes in the font's built-in encoding), in glyph-space units of
+1/1000 em. Numbers are written with at most two decimals; `toBytes` raises
+`Pdf.Invalid` for a NaN or infinite one.
 
 ## Build & test
 
@@ -116,7 +117,7 @@ make all-tests   # both compilers
 make example     # write a one-page bin/hello.pdf and print a deterministic summary
 ```
 
-Both compilers report `53 passed, 0 failed`. The suite covers the Core-14 AFM
+Both compilers report `82 passed, 0 failed`. The suite covers the Core-14 AFM
 width vectors (e.g. Helvetica `space`=278, `A`=667, `W`=944, `i`=222;
 Times-Roman `space`=250, `A`=722; Courier=600), the PDF file structure (header,
 object graph, `/MediaBox`, fonts, object count vs `/Size`, and parsing the

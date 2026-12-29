@@ -30,6 +30,33 @@ struct
       val () = Harness.checkInt "Courier i = 600" (600, Afm.width Afm.Courier #"i")
       val () = Harness.checkInt "Courier-Bold m = 600" (600, Afm.width Afm.CourierBold #"m")
 
+      val _ = Harness.section "each font has its own widths"
+      fun width name (expected, font, c) = Harness.checkInt name (expected, Afm.width font c)
+      val () = width "Helvetica-Bold l = 278" (278, Afm.HelveticaBold, #"l")
+      val () = width "Helvetica-Bold o = 611" (611, Afm.HelveticaBold, #"o")
+      val () = width "Helvetica-Bold ' = 238 (quotesingle)" (238, Afm.HelveticaBold, #"'")
+      val () = width "Helvetica-BoldOblique o = 611" (611, Afm.HelveticaBoldOblique, #"o")
+      val () = width "Helvetica-Oblique o = 556" (556, Afm.HelveticaOblique, #"o")
+      val () = width "Times-Bold W = 1000" (1000, Afm.TimesBold, #"W")
+      val () = width "Times-Italic A = 611" (611, Afm.TimesItalic, #"A")
+      val () = width "Times-BoldItalic ! = 389" (389, Afm.TimesBoldItalic, #"!")
+      val () = width "Symbol a (alpha) = 631" (631, Afm.Symbol, #"a")
+      val () = width "ZapfDingbats ! = 974" (974, Afm.ZapfDingbats, #"!")
+      val () = Harness.checkInt "Helvetica-Bold \"Hello\" = 2445"
+                 (2445, Afm.stringWidth Afm.HelveticaBold "Hello")
+      (* sum of all 95 widths, computed from the Adobe AFM files *)
+      val ascii = CharVector.tabulate (95, fn i => Char.chr (i + 32))
+      fun total name (expected, font) =
+        Harness.checkInt (name ^ " table sum") (expected, Afm.stringWidth font ascii)
+      val () = total "Helvetica" (50058, Afm.Helvetica)
+      val () = total "Helvetica-Bold" (52367, Afm.HelveticaBold)
+      val () = total "Times-Roman" (48458, Afm.TimesRoman)
+      val () = total "Times-Bold" (50845, Afm.TimesBold)
+      val () = total "Times-Italic" (47816, Afm.TimesItalic)
+      val () = total "Times-BoldItalic" (48863, Afm.TimesBoldItalic)
+      val () = total "Symbol" (52054, Afm.Symbol)
+      val () = total "ZapfDingbats" (70874, Afm.ZapfDingbats)
+
       val _ = Harness.section "out-of-range glyphs are 0"
       val () = Harness.checkInt "Helvetica newline = 0" (0, Afm.width Afm.Helvetica #"\n")
 

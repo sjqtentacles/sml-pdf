@@ -60,6 +60,32 @@ struct
       val _ = Harness.section "pinned content hash (determinism guard)"
       val () = Harness.checkString "FNV-1a hash matches pinned value"
                  (pinnedHash, hashHex v)
+
+      val _ = Harness.section "number formatting"
+      fun lineFrom x1 =
+        Pdf.toBytes (Pdf.doc
+          { compress = false,
+            pages = [Pdf.page { width = 612.0, height = 792.0,
+                                content = [Page.line { x1 = x1, y1 = 5.0, x2 = 0.0,
+                                                       y2 = 0.0, width = 1.0 }] }] })
+      fun prints (expected, x1) =
+        Harness.check ("writes " ^ expected)
+          ((Option.isSome (findStr (lineFrom x1, "1 w\n" ^ expected ^ " 5 m\n")))
+           handle _ => false)
+      val () = prints ("0", ~0.001)
+      val () = prints ("0.1", 0.1)
+      val () = prints ("-12.34", ~12.34)
+      (* 100 x = 2^31 - 1 and 2^31, the limit of a 32-bit int *)
+      val () = prints ("21474836.47", 21474836.47)
+      val () = prints ("21474836.48", 21474836.48)
+      val () = prints ("-21474836.48", ~21474836.48)
+      val () = prints ("100000000000000000000", 1E20)
+      fun invalid (name, x1) =
+        Harness.check (name ^ " raises Pdf.Invalid")
+          ((ignore (lineFrom x1); false) handle Pdf.Invalid _ => true | _ => false)
+      val () = invalid ("NaN", 0.0 / 0.0)
+      val () = invalid ("infinity", 1.0 / 0.0)
+      val () = invalid ("-infinity", ~1.0 / 0.0)
     in
       ()
     end

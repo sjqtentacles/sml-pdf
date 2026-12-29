@@ -65,6 +65,10 @@ sig
   (* A whole document (a non-empty sequence of pages). *)
   type doc
 
+  (* Raised by `toBytes` when a coordinate, size or width is NaN or infinite,
+     which PDF cannot express; the string says which. *)
+  exception Invalid of string
+
   (* Build a page of the given size from a list of content operations. *)
   val page : { width : real, height : real, content : cmd list } -> page
 
@@ -72,6 +76,7 @@ sig
      emitted as FlateDecode (zlib); otherwise streams are stored verbatim. *)
   val doc : { pages : page list, compress : bool } -> doc
 
-  (* Serialize a document to its raw PDF bytes. Deterministic. *)
+  (* Serialize a document to its raw PDF bytes. Deterministic. Numbers are
+     written with at most two decimals. *)
   val toBytes : doc -> Word8Vector.vector
 end
