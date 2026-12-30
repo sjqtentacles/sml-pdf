@@ -38,6 +38,8 @@ struct
   type page = { width : real, height : real, content : cmd list }
   type doc = { pages : page list, compress : bool }
 
+  exception Invalid of string
+
   fun page (r : page) = r
   fun doc (r : doc) = r
 
@@ -52,25 +54,42 @@ struct
 
   (* Format a real to at most two decimals, trimming trailing zeros, with a
      leading "-" only for negative non-zero values. Independent of the
-     compiler's Real.toString. *)
+     compiler's Real.toString and of the size of the default int. *)
   fun fmtReal (r : real) : string =
     let
+      val () =
+        if Real.isFinite r then ()
+        else raise Invalid ("number is not finite: "
+                            ^ (if Real.isNan r then "nan"
+                               else if r < 0.0 then "-inf" else "inf"))
       val neg = r < 0.0
       val a = Real.abs r
-      val scaled = Real.round (a * 100.0)   (* nearest int, ties-to-even *)
+      (* Nearest integer, ties to even. Not Real.round or TO_NEAREST, whose
+         results differ between compilers for ties and from 2^52 up. *)
+      fun nearest x =
+        let
+          val n = Real.toLargeInt IEEEReal.TO_NEGINF x
+          val frac = x - Real.fromLargeInt n
+        in
+          if frac < 0.5 orelse (Real.== (frac, 0.5) andalso n mod 2 = 0)
+          then n else n + 1
+        end
+      (* from 2^52 up a real has no fraction, and scaling could overflow *)
+      val scaled = if a >= 4503599627370496.0 then nearest a * 100
+                   else nearest (a * 100.0)
       val ip = scaled div 100
       val fp = scaled mod 100
       val body =
-        if fp = 0 then Int.toString ip
+        if fp = 0 then LargeInt.toString ip
         else
           let
-            val two = StringCvt.padLeft #"0" 2 (Int.toString fp)
+            val two = StringCvt.padLeft #"0" 2 (LargeInt.toString fp)
             val trimmed =
               if String.sub (two, 1) = #"0"
               then String.substring (two, 0, 1)
               else two
           in
-            Int.toString ip ^ "." ^ trimmed
+            LargeInt.toString ip ^ "." ^ trimmed
           end
     in
       if neg andalso scaled <> 0 then "-" ^ body else body
